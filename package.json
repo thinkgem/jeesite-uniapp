@@ -185,6 +185,9 @@
   "pnpm": {
     "overrides": {
       "unconfig": "7.3.2"
+    },
+    "patchedDependencies": {
+      "@uni-helper/uni-app-types": "patches/@uni-helper__uni-app-types.patch"
     }
   },
   "overrides": {

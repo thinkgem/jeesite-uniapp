@@ -7,7 +7,7 @@
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { testDataDelete, testDataListData } from '@/api/test/testData'
-import { t } from '@/locale/index'
+import { t } from '@/locale'
 
 defineOptions({
   name: 'TestDataList',

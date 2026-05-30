@@ -41,7 +41,8 @@
       "@uni-helper/uni-types/volar-plugin"
     ],
     "target": 3.4,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "strictTemplates": false
   },
   "include": [
     "src/**/*.ts",

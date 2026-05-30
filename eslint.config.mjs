@@ -33,6 +33,7 @@ export default uniHelper({
     'ts/no-empty-object-type': 'off',
     'no-extend-native': 'off',
     'jsonc/sort-keys': 'off',
+    'eol-last': ['error', 'always'],
     'vue/singleline-html-element-content-newline': [
       'error',
       {

@@ -1,4 +1,4 @@
-import { t } from '@/locale/index'
+import { t } from '@/locale'
 
 /** 非 vue 文件使用 i18n */
 export function testI18n() {

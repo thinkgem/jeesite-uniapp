@@ -37,10 +37,6 @@ async function toggleLang() {
 }
 </script>
 
-<template>
-
-</template>
-
 <style lang="scss" scoped>
 .js-lang {
   position: absolute;
