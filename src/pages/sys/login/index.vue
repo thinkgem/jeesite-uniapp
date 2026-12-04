@@ -38,6 +38,7 @@ const password = ref('admin')
 const showPassword = ref(false)
 const remember = ref(true)
 const isValidCodeLogin = ref(false)
+const sessionId = ref('')
 const validCode = ref('')
 const imgValidCodeSrc = ref('')
 const terms = ref(false)
@@ -71,11 +72,7 @@ function togglePassword() {
  */
 async function refreshValidCode() {
   try {
-    // loginCheck=true 仅用于检查登录状态,不会触发跳转
-    const res: any = await getIndexData({ loginCheck: true })
-    // 从响应数据中获取 sessionid
-    const sessionId = res?.sessionid || ''
-    imgValidCodeSrc.value = `${config.getBaseUrl()}/validCode?__sid=${sessionId}&t=${new Date().getTime()}`
+    imgValidCodeSrc.value = `${config.getBaseUrl()}/validCode?__sid=${sessionId.value}&t=${new Date().getTime()}`
     validCode.value = ''
   }
   catch (error) {
@@ -133,11 +130,10 @@ function login(res: any) {
   userStore.setLoginInfo(res)
 
   // 保存 token（JeeSite4 使用 sessionid 作为 token）
-  const sessionId = (res as any).sessionid
-  if (sessionId) {
+  if (res.sessionid) {
     // JeeSite4 是单 token 模式
     tokenStore.setTokenInfo({
-      token: sessionId,
+      token: res.sessionid,
       expiresIn: 3600, // 默认 1 小时
     })
   }
@@ -160,10 +156,17 @@ function updateBaseUrl() {
 // 页面加载时检查是否已登录
 onMounted(async () => {
   try {
-    const res = await getIndexData({ loginCheck: true })
-    if (res && (res as any).result && (res as any).result !== 'login') {
+    const res = await getIndexData({ loginCheck: true }) as any
+    if (res && res.result && res.result !== 'login') {
       uni.showToast({ title: t('login.alreadyLoggedIn'), icon: 'success' })
       login(res)
+    }
+    if (res && res.sessionid) {
+      sessionId.value = res.sessionid
+    }
+    if (res && res.isValidCodeLogin) {
+      isValidCodeLogin.value = true
+      refreshValidCode()
     }
   }
   catch (error) {
@@ -181,7 +184,48 @@ onMounted(async () => {
 async function wxLogin() {
   try {
     // #ifdef MP-WEIXIN
-    uni.showLoading({ title: '专业版中实现...' })
+    uni.showLoading({ title: '登录中...' })
+
+    // 获取微信登录凭证
+    const wxRes = await getWxCode()
+
+    if (!wxRes.code) {
+      uni.hideLoading()
+      uni.showToast({ title: t('login.wechatCredentialFailed'), icon: 'none' })
+      return
+    }
+
+    // 调用后端微信登录接口
+    const res: any = await apiWxLogin({ code: wxRes.code })
+
+    uni.hideLoading()
+
+    if (res.result === 'true') {
+      uni.showToast({ title: res.message || t('login.loginSuccess'), icon: 'success' })
+      login(res)
+    }
+    else if (res.result === 'bind') {
+      // 需要绑定账号
+      uni.showModal({
+        title: t('common.tip'),
+        content: res.message || t('login.wechatNeedBind'),
+        showCancel: true,
+        success: (modalRes) => {
+          if (modalRes.confirm) {
+            // 保存 sessionKey 用于后续绑定
+            if (res.sessionKey) {
+              uni.setStorageSync('jeesite_wxSessionKey', res.sessionKey)
+            }
+            uni.reLaunch({
+              url: '/pages/sys/login/wx',
+            })
+          }
+        },
+      })
+    }
+    else {
+      uni.showToast({ title: res.message || t('login.wechatLoginFailed'), icon: 'none' })
+    }
     // #endif
 
     // #ifndef MP-WEIXIN
