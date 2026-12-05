@@ -46,7 +46,7 @@ function loadServerListFromEnv(): IServerConfig[] {
 const config = {
   productName: String(import.meta.env.VITE_PRODUCT_NAME || 'JeeSite Mobile'),
   companyName: String(import.meta.env.VITE_COMPANY_NAME || 'ThinkGem'),
-  productVersion: `V${String(import.meta.env.VITE_PRODUCT_VERSION || '5.0.0')}`,
+  productVersion: `V${String(import.meta.env.VITE_PRODUCT_VERSION || '5.1.0')}`,
   appCode: (() => {
     try {
       const systemInfo = uni.getSystemInfoSync()
