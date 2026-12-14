@@ -10,6 +10,8 @@ export const isNeedLoginMode = LOGIN_STRATEGY === LOGIN_STRATEGY_MAP.DEFAULT_NEE
 
 export const LOGIN_PAGE = '/pages/sys/login/index'
 export const REGISTER_PAGE = '/pages/sys/login/register'
+// 无权限页面
+export const NO_PERMISSION_PAGE = '/pages/sys/login/403'
 
 export const LOGIN_PAGE_LIST = [LOGIN_PAGE, REGISTER_PAGE]
 

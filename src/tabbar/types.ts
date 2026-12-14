@@ -34,4 +34,6 @@ export interface CustomTabBarItem {
   isBulge?: boolean
   // roles 不写 → 所有用户都能看到；roles 写了 → 只有匹配角色可见
   roles?: UserRole[]
+  // permi 不写 → 所有用户都能看到；permi 写了 → 只有拥有对应权限码的用户可见
+  permi?: string | string[]
 }

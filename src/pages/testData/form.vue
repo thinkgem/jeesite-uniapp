@@ -21,6 +21,7 @@ definePage({
     navigationBarTitleText: '%testData.form%',
   },
   excludeLoginPath: true,
+  permi: 'test:testData:edit',
 })
 
 // 表单引用

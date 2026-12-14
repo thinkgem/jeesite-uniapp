@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n'
 import { login as apiLogin, wxLogin as apiWxLogin, getIndexData, getWxCode } from '@/api/sys/login'
 import { useConfig } from '@/hooks/useConfig'
 import { useLocaleStore } from '@/store/locale'
+import { usePermissionStore } from '@/store/permission'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { btoa } from '@/utils/base64'
@@ -109,7 +110,7 @@ async function submit() {
     uni.showToast({ title: res.message || t('login.serverNotConnected'), icon: 'none' })
 
     if (res.result === 'true') {
-      login(res)
+      await login(res)
     }
 
     if (res.isValidCodeLogin) {
@@ -125,7 +126,7 @@ async function submit() {
   }
 }
 
-function login(res: any) {
+async function login(res: any) {
   // 保存完整的登录响应信息
   userStore.setLoginInfo(res)
 
@@ -136,6 +137,14 @@ function login(res: any) {
       token: res.sessionid,
       expiresIn: 3600, // 默认 1 小时
     })
+  }
+
+  // 登录成功后自动拉取权限码和角色
+  try {
+    await usePermissionStore().changePermissionCode(true)
+  }
+  catch (error) {
+    console.error('加载权限信息失败:', error)
   }
 
   setTimeout(() => {
@@ -159,7 +168,7 @@ onMounted(async () => {
     const res = await getIndexData({ loginCheck: true }) as any
     if (res && res.result && res.result !== 'login') {
       uni.showToast({ title: t('login.alreadyLoggedIn'), icon: 'success' })
-      login(res)
+      await login(res)
     }
     if (res && res.sessionid) {
       sessionId.value = res.sessionid

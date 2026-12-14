@@ -33,6 +33,88 @@ JeeSite 内置了约定式路由、Layout 布局、请求封装、请求拦截�
 * 增删改查示例
 * 工作流引擎
 
+## 权限控制
+
+登录成功后，框架会自动调用 `GET /a/authInfo` 获取权限码和角色，并缓存到 `permission` Store。权限码按 `:` 做前缀匹配，例如后端拥有 `sys:user:view`，前端传入 `sys:user` 也可以命中。
+
+### 按钮级权限
+
+推荐使用 `usePermission` 配合 `v-if`：
+
+```vue
+<script setup lang="ts">
+import { usePermission } from '@/hooks/usePermission'
+
+const { hasPermission } = usePermission()
+</script>
+
+<template>
+  <wd-button v-if="hasPermission('sys:user:view')">
+    编辑
+  </wd-button>
+  <wd-button v-if="hasPermission(['sys:user:view', 'sys:empUser:view'])">
+    批量操作
+  </wd-button>
+</template>
+```
+
+需要包裹一段内容时，也可以使用备选组件 `js-authority`：
+
+```vue
+<js-authority value="sys:user:view">
+  <wd-button>编辑</wd-button>
+</js-authority>
+```
+
+### 页面级权限
+
+在页面的 `definePage` 中配置 `permi`，无权限时自动跳转到 `/pages/sys/login/403`：
+
+```ts
+definePage({
+  style: {
+    navigationBarTitleText: '用户管理',
+  },
+  permi: 'sys:user:view',
+})
+```
+
+### 菜单与 tabbar 权限
+
+菜单节点和 tabbar 配置均支持 `permi`，未配置时不限制：
+
+```ts
+// 首页菜单节点
+{
+  menuName: '用户管理',
+  menuIcon: 'i-carbon-user',
+  url: '/pages/sys/user/index',
+  permi: 'sys:user:view',
+}
+
+// tabbar 配置
+{
+  pagePath: 'pages/sys/msg/index',
+  text: '%tabbar.msg%',
+  permi: 'sys:msg:view',
+}
+```
+
+是否加载后端菜单路由由 `VITE_ENABLE_MENU_ROUTE` 控制，默认 `false`，此时使用本地 `DEFAULT_MENU_LIST`；设置为 `true` 后从 `GET /a/menuRoute` 获取，接口不可用时仍使用本地默认菜单。请求参数 `parentCode` 由 `VITE_MENU_ROUTE_PARENT_CODE` 配置，多个父级路径用逗号隔开：
+
+```bash
+VITE_ENABLE_MENU_ROUTE = true
+VITE_MENU_ROUTE_PARENT_CODE = '0,1148141432109613056,1148141440737296384'
+```
+
+后端菜单节点建议返回 `menuCode`、`menuName`、`menuIcon`、`menuColor`、`url`、`permi`、`children` 字段，其中 `children` 直接为子菜单树结构。
+
+### 注意事项
+
+* 前端权限仅控制界面显隐，接口必须在后端做权限校验。
+* 权限接口不可用时，页面级和菜单会降级放行，按钮会保持隐藏。
+* 后端返回的动态图标类名需要在 `uno.config.ts` 的 `safelist` 中补充，或使用固定的图标映射。
+
 ## 快速体验
 
 1、H5 APP 端访问地址：<a href="https://demo.jeesite.com/app" target="blank">https://demo.jeesite.com/app</a> （最新演示）

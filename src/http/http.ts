@@ -24,7 +24,9 @@ export function http<T>(options: CustomRequestOptions) {
         const data = res.data as any
 
         // 检查是否登录失效(包括HTTP状态码401、业务码401、或result === 'login')
-        const isTokenExpired = res.statusCode === 401 || code === 401 || (data && data.result === 'login')
+        // 退出登录等请求可通过 ignoreAuthExpired 跳过该处理，避免递归调用 logout
+        const isTokenExpired = !options.ignoreAuthExpired
+          && (res.statusCode === 401 || code === 401 || (data && data.result === 'login'))
 
         if (isTokenExpired) {
           const customOptions = options as CustomRequestOptions & { query?: any }

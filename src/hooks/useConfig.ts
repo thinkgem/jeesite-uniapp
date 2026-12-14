@@ -58,6 +58,10 @@ const config = {
   })(),
   appVersion: 1,
   adminPath: String(import.meta.env.VITE_ADMIN_PATH || '/a'),
+  // 是否启用后端菜单路由，默认关闭，关闭时使用本地 DEFAULT_MENU_LIST
+  enableMenuRoute: String(import.meta.env.VITE_ENABLE_MENU_ROUTE || 'false') === 'true',
+  // 菜单路由父级路径，多个用逗号隔开
+  menuRouteParentCode: String(import.meta.env.VITE_MENU_ROUTE_PARENT_CODE || '0'),
   baseUrlList: loadServerListFromEnv(),
   currentServerIndex: 0,
 }

@@ -4,10 +4,12 @@ import { isMp } from '@uni-helper/uni-env'
  * 路由拦截，通常也是登录拦截
  * 黑、白名单的配置，请看 config.ts 文件， EXCLUDE_LOGIN_PATH_LIST
  */
+import { usePermission } from '@/hooks/usePermission'
+import { usePermissionStore } from '@/store/permission'
 import { useTokenStore } from '@/store/token'
 import { isPageTabbar, tabbarStore } from '@/tabbar/store'
 import { getAllPages, getLastPage, HOME_PAGE, parseUrlToObj } from '@/utils/index'
-import { EXCLUDE_LOGIN_PATH_LIST, isNeedLoginMode, LOGIN_PAGE, LOGIN_PAGE_ENABLE_IN_MP } from './config'
+import { EXCLUDE_LOGIN_PATH_LIST, isNeedLoginMode, LOGIN_PAGE, LOGIN_PAGE_ENABLE_IN_MP, NO_PERMISSION_PAGE } from './config'
 
 export const FG_LOG_ENABLE = false
 
@@ -18,6 +20,40 @@ export function judgeIsExcludePath(path: string) {
   }
   const allExcludeLoginPages = getAllPages('excludeLoginPath') // dev 环境下，需要每次都重新获取，否则新配置就不会生效
   return EXCLUDE_LOGIN_PATH_LIST.includes(path) || (isDev && allExcludeLoginPages.some(page => page.path === path))
+}
+
+/**
+ * 页面级权限校验
+ * 页面在 definePage 中配置 permi 后生效，如 permi: 'sys:user:view'
+ */
+function checkPagePermission(path: string) {
+  if (path === NO_PERMISSION_PAGE) {
+    return true
+  }
+  const page = getAllPages().find(item => item.path === path) as any
+  const permi = page?.permi
+  if (!permi) {
+    return true
+  }
+
+  const permissionStore = usePermissionStore()
+  // 权限尚未加载时先放行，同时异步加载，避免首屏被误拦截
+  if (!permissionStore.isLoaded) {
+    permissionStore.changePermissionCode().catch(error => console.error('加载权限信息失败:', error))
+    return true
+  }
+  return usePermission().hasPermission(permi)
+}
+
+/**
+ * 跳转到无权限页面
+ */
+function toNoPermissionPage() {
+  const currentPath = `/${getLastPage()?.route || ''}`
+  if (currentPath !== NO_PERMISSION_PAGE) {
+    uni.navigateTo({ url: NO_PERMISSION_PAGE })
+  }
+  return false
 }
 
 export const navigateToInterceptor = {
@@ -70,6 +106,9 @@ export const navigateToInterceptor = {
     // 不管黑白名单，登录了就直接去吧（但是当前不能是登录页）
     if (tokenStore.hasLogin) {
       if (path !== LOGIN_PAGE) {
+        if (!checkPagePermission(path)) {
+          return toNoPermissionPage()
+        }
         return true // 明确表示允许路由继续执行
       }
       else {

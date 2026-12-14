@@ -70,6 +70,12 @@ export const useUserStore = defineStore(
       console.log('userInfo', loginInfo.value.user)
     }
 
+    // 设置角色（来自 /a/authInfo），用于 tabbar、菜单等角色过滤
+    const setRoles = (roles: string[]) => {
+      loginInfo.value.user.roles = roles
+      loginInfo.value.user.role = roles[0] || ''
+    }
+
     // 清除登录信息
     const clearUserInfo = () => {
       loginInfo.value = { ...loginState }
@@ -93,6 +99,7 @@ export const useUserStore = defineStore(
       setLoginInfo,
       setUserInfo,
       setUserAvatar,
+      setRoles,
     }
   },
   {

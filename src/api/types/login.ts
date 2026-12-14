@@ -81,6 +81,16 @@ export interface LoginResult {
 }
 
 /**
+ * 权限信息（JeeSite `/a/authInfo` 返回结构）
+ */
+export interface AuthInfo {
+  /** 权限字符串列表，如 ['sys:user:view', 'sys:empUser:view'] */
+  stringPermissions: string[]
+  /** 角色编码列表 */
+  roles: string[]
+}
+
+/**
  * 用户信息 Store 使用的简化结构
  */
 export interface IUserInfoRes {

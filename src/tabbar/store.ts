@@ -1,5 +1,7 @@
 import type { CustomTabBarItem, CustomTabBarItemBadge } from './types'
 import { computed, reactive } from 'vue'
+import { usePermission } from '@/hooks/usePermission'
+import { usePermissionStore } from '@/store/permission'
 import { useUserStore } from '@/store/user'
 
 import { tabbarList as _tabbarList, selectedTabbarStrategy, TABBAR_STRATEGY_MAP } from './config'
@@ -10,9 +12,12 @@ const baseTabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
   pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`, // 统一成 '/' 开头的路径
 })))
 
-const userRoles = computed(() => {
-  const userStore = useUserStore()
-  const userInfo = userStore.userInfo.value
+const userRoles = computed<string[]>(() => {
+  const permissionStore = usePermissionStore()
+  if (permissionStore.roles.length > 0) {
+    return permissionStore.roles
+  }
+  const userInfo = useUserStore().userInfo as any
   if (Array.isArray(userInfo?.roles) && userInfo.roles.length > 0) {
     return userInfo.roles
   }
@@ -23,11 +28,24 @@ const userRoles = computed(() => {
 })
 
 const tabbarList = computed(() => {
+  const { hasPermission } = usePermission()
   const roles = userRoles.value
-  if (roles.length === 0) {
-    return baseTabbarList.filter(item => !item.roles || item.roles.length === 0)
-  }
-  return baseTabbarList.filter(item => !item.roles || item.roles.length === 0 || item.roles.some(role => roles.includes(role)))
+  return baseTabbarList.filter((item) => {
+    // 角色过滤
+    if (item.roles && item.roles.length > 0) {
+      const itemRoles = item.roles
+        .map(role => (typeof role === 'string' ? role : role.roleCode))
+        .filter((role): role is string => !!role)
+      if (roles.length === 0 || !itemRoles.some(role => roles.includes(role))) {
+        return false
+      }
+    }
+    // 权限过滤
+    if (item.permi && !hasPermission(item.permi)) {
+      return false
+    }
+    return true
+  })
 })
 
 export function isPageTabbar(path: string) {

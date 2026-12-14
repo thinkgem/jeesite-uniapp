@@ -4,9 +4,11 @@
  * @author ThinkGem
 -->
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-// import { bpmMyTaskListData } from '@/api/bpm/bpmMyTask'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref, watch } from 'vue'
+import { useMenuStore } from '@/store/menu'
 import { useTokenStore } from '@/store/token'
+import { isPageTabbar } from '@/tabbar/store'
 
 defineOptions({
   name: 'Home',
@@ -33,144 +35,17 @@ const todoCount = ref(0)
 // 获取 token store
 const tokenStore = useTokenStore()
 
-// 菜单列表
-const menuList = ref([
-  {
-    menuCode: 'a-1',
-    menuName: '增删改查',
-    menuIcon: 'i-carbon-document',
-    menuColor: '',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a13',
-        menuName: '列表',
-        menuIcon: 'i-carbon-thumbs-up',
-        menuColor: '',
-        url: '/pages/testData/list',
-      },
-      {
-        menuCode: 'a11',
-        menuName: '新增',
-        menuIcon: 'i-carbon-add-alt',
-        menuColor: '',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a10',
-        menuName: '请假',
-        menuIcon: 'i-carbon-time',
-        menuColor: '',
-        url: '/pages/oa/oaLeave/list',
-      },
-    ],
-  },
-  {
-    menuCode: 'a',
-    menuName: '公文管理',
-    menuIcon: 'i-carbon-home',
-    menuColor: '#919328',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a1',
-        menuName: '收文',
-        menuIcon: 'i-carbon-email',
-        menuColor: '#919328',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a2',
-        menuName: '发文',
-        menuIcon: 'i-carbon-bookmark',
-        menuColor: '#919328',
-        url: '/pages/testData/form',
-      },
-      {
-        menuCode: 'a3',
-        menuName: '查询',
-        menuIcon: 'i-carbon-search',
-        menuColor: '#919328',
-        url: '/pages/testData/list',
-      },
-    ],
-  },
-  {
-    menuCode: 'a-2',
-    menuName: '功能列表',
-    menuIcon: '',
-    menuColor: '#0d9311',
-    url: '',
-    childList: [
-      {
-        menuCode: 'a21',
-        menuName: '找回密码',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/login/forget',
-      },
-      {
-        menuCode: 'a22',
-        menuName: '注册用户',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/login/register',
-      },
-      {
-        menuCode: 'a23',
-        menuName: '个人资料',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/info',
-      },
-      {
-        menuCode: 'a24',
-        menuName: '关于我们',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/about',
-      },
-      {
-        menuCode: 'a25',
-        menuName: '修改密码',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/pwd',
-      },
-      {
-        menuCode: 'a26',
-        menuName: '意见反馈',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/comment',
-      },
-      {
-        menuCode: 'a27',
-        menuName: '系统设置',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/sys/user/setting',
-      },
-      {
-        menuCode: 'a28',
-        menuName: '列表演示',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/testData/list',
-      },
-      {
-        menuCode: 'a29',
-        menuName: '表单演示',
-        menuIcon: '',
-        menuColor: '#0d9311',
-        url: '/pages/testData/form',
-      },
-    ],
-  },
-])
+// 菜单数据（后端菜单 + 本地兜底）
+const menuStore = useMenuStore()
+const menuList = computed(() => menuStore.menuList)
 
 // 当前激活的菜单
-const activeMenus = ref<string[]>(['a-1', 'a', 'a-2'])
+const activeMenus = ref<string[]>([])
+
+// 菜单变化时默认全部展开
+watch(menuList, (list) => {
+  activeMenus.value = list.map(item => item.menuCode)
+}, { immediate: true })
 
 // Banner 当前索引
 const currentBanner = ref(0)
@@ -185,7 +60,24 @@ function navTo(url: string) {
     uni.showToast({ title: '专业版中实现...', icon: 'none' })
     return
   }
-  uni.navigateTo({ url })
+  // 后端菜单可能包含移动端暂未实现的页面
+  if (!url.startsWith('/pages/')) {
+    uni.showToast({ title: '移动端暂未实现该页面', icon: 'none' })
+    return
+  }
+  const path = url.split('?')[0]
+  const options = {
+    url,
+    fail: () => {
+      uni.showToast({ title: '页面不存在或暂未开放', icon: 'none' })
+    },
+  }
+  if (isPageTabbar(path)) {
+    uni.switchTab({ url: path, fail: options.fail })
+  }
+  else {
+    uni.navigateTo(options)
+  }
 }
 
 /**
@@ -205,7 +97,7 @@ async function refreshCount() {
   }
 
   try {
-    const res: any = {} // await bpmMyTaskListData({ status: 1, pageSize: 1 })
+    const res: any = {} // await bpmMyTaskListData({ status: 1, pageSize: 1 }) // 专业版中实现 bpm
     // 兼容不同的返回数据结构
     todoCount.value = res?.count || res?.data?.count || 0
   }
@@ -216,8 +108,11 @@ async function refreshCount() {
   }
 }
 
-// 页面显示时刷新待办数量
-onMounted(() => {
+// 页面显示时刷新待办数量和菜单
+onShow(() => {
+  if (tokenStore.hasLogin) {
+    menuStore.fetchMenus()
+  }
   refreshCount()
 })
 </script>
@@ -291,7 +186,7 @@ onMounted(() => {
 
           <view class="custom-grid">
             <view
-              v-for="child in menu.childList"
+              v-for="child in menu.children"
               :key="child.menuCode"
               class="custom-grid-item"
               @click="navTo(child.url)"

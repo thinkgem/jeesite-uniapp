@@ -3,6 +3,7 @@
  * No deletion without permission, or be held responsible to law.
  * @author ThinkGem
  */
+import type { AuthInfo } from '@/api/types/login'
 import { useConfig } from '@/hooks/useConfig'
 import { http } from '@/http/http'
 
@@ -38,7 +39,11 @@ export function login(params: Record<string, any>) {
  */
 export function logout(params?: Record<string, any>) {
   const config = useConfig()
-  return http.get(`${config.adminPath}/logout`, params, {}, { timeout: 3000 })
+  return http.get(`${config.adminPath}/logout`, params, {}, {
+    timeout: 3000,
+    ignoreAuthExpired: true,
+    hideErrorToast: true,
+  })
 }
 
 /**
@@ -47,15 +52,25 @@ export function logout(params?: Record<string, any>) {
  */
 export function getAuthInfo(params?: Record<string, any>) {
   const config = useConfig()
-  return http.get(`${config.adminPath}/authInfo`, params)
+  return http.get<AuthInfo>(
+    `${config.adminPath}/authInfo`,
+    params,
+    {},
+    { timeout: 3000, hideErrorToast: true },
+  )
 }
 
 /**
- * 获取菜单树
+ * 获取菜单路由（后端已返回 children 树结构）
  */
-export function getMenuTree() {
+export function getMenuRoute() {
   const config = useConfig()
-  return http.get(`${config.adminPath}/menuTree`)
+  return http.get<any>(
+    `${config.adminPath}/menuRoute`,
+    { parentCode: config.menuRouteParentCode },
+    {},
+    { timeout: 3000, hideErrorToast: true },
+  )
 }
 
 /**

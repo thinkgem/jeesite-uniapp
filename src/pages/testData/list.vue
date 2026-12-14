@@ -7,6 +7,7 @@
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { testDataDelete, testDataListData } from '@/api/test/testData'
+import { usePermission } from '@/hooks/usePermission'
 import { t } from '@/locale'
 
 defineOptions({
@@ -18,7 +19,10 @@ definePage({
     navigationBarTitleText: '%testData.list%',
   },
   excludeLoginPath: true,
+  permi: 'test:testData:view',
 })
+
+const { hasPermission } = usePermission()
 
 // 搜索关键词
 const keywords = ref('')
@@ -137,7 +141,7 @@ async function handleDelete(item, index) {
       <view v-for="(item, index) in list" :key="item.id">
         <wd-swipe-action>
           <template #right>
-            <view class="action">
+            <view v-if="hasPermission('test:testData:edit')" class="action">
               <view class="button" style="background: #dd524d;" @click="handleDelete(item, index)">
                 {{ $t('common.delete') }}
               </view>
@@ -155,7 +159,10 @@ async function handleDelete(item, index) {
         </wd-swipe-action>
       </view>
     </z-paging>
-    <js-add-button @click="navTo('form')" />
+    <js-add-button
+      v-if="hasPermission('test:testData:edit')"
+      @click="navTo('form')"
+    />
   </view>
 </template>
 

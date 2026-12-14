@@ -67,6 +67,7 @@ export const customTabbarList: CustomTabBarItem[] = [
     iconType: 'unocss',
     icon: 'i-carbon-phrase-sentiment',
     badge: 'dot',
+    // permi: 'sys:msg:view',
   },
   // {
   //   pagePath: 'pages/sys/common/about',

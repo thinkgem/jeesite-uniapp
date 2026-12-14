@@ -52,6 +52,12 @@ declare module '@uni-helper/vite-plugin-uni-pages' {
      * 登录授权(可选)：跟以前的 needLogin 类似功能，但是同时支持黑白名单，详情请见 src/router 文件夹
      */
     excludeLoginPath?: boolean
+    /**
+     * 页面级权限码
+     *
+     * 配置后，无该权限的用户访问会被拦截到 403 页面；支持字符串或字符串数组（数组表示任意一个即可）
+     */
+    permi?: string | string[]
   }
 }
 

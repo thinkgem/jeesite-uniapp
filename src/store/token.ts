@@ -12,6 +12,8 @@ import {
   getWxCode,
 } from '@/api/sys/login'
 import { isDoubleTokenRes, isSingleTokenRes } from '@/api/types/login'
+import { useMenuStore } from './menu'
+import { usePermissionStore } from './permission'
 import { useUserStore } from './user'
 
 /**
@@ -110,6 +112,13 @@ export const useTokenStore = defineStore(
       setTokenInfo(tokenInfo)
       const userStore = useUserStore()
       await userStore.fetchUserInfo()
+      try {
+        // 登录成功后自动拉取权限码和角色
+        await usePermissionStore().changePermissionCode(true)
+      }
+      catch (error) {
+        console.error('加载权限信息失败:', error)
+      }
     }
 
     /**
@@ -176,10 +185,17 @@ export const useTokenStore = defineStore(
       }
     }
 
+    // 防止退出登录接口返回登录失效时再次触发 logout，造成无限递归
+    let isLoggingOut = false
+
     /**
      * 退出登录 并 删除用户信息
      */
     const logout = async () => {
+      if (isLoggingOut) {
+        return
+      }
+      isLoggingOut = true
       try {
         // TODO 实现自己的退出登录逻辑
         await _logout()
@@ -199,6 +215,10 @@ export const useTokenStore = defineStore(
         uni.removeStorageSync('token')
         const userStore = useUserStore()
         userStore.clearUserInfo()
+        // 清空权限与菜单缓存
+        usePermissionStore().reset()
+        useMenuStore().reset()
+        isLoggingOut = false
       }
     }
 
