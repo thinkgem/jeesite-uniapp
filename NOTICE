@@ -1,0 +1,88 @@
+
+第三方依赖 License 特别声明 (Third-Party License Notices):
+
+本项目在开发、构建和运行过程中使用了以下第三方开源软件。各第三方组件
+分别遵循其自身的许可证，具体版本以 package.json 和 pnpm-lock.yaml 为准。
+如需获取完整许可证文本，请查阅对应依赖包内的 LICENSE 文件或官方仓库。
+
+一、MIT License
+
+运行时依赖：
+- Vue
+- Pinia
+- pinia-plugin-persistedstate
+- Vue Router
+- Vue I18n
+- dayjs
+- @wot-ui/ui（Wot UI 组件库）
+- z-paging
+- abortcontroller-polyfill
+
+构建与开发工具：
+- Vite
+- UnoCSS
+- Sass
+- PostCSS
+- Autoprefixer
+- esbuild、@esbuild/*
+- Rollup、@rollup/*
+- ESLint、@unocss/eslint-plugin、eslint-plugin-format
+- @uni-helper/*
+- @uni-ku/*
+- unplugin-auto-import
+- vue-tsc
+- @iconify/utils
+- @unocss/preset-legacy-compat
+- @changesets/cli
+- @commitlint/cli、@commitlint/config-conventional
+- husky、lint-staged
+- miniprogram-api-typings、miniprogram-ci、openapi-ts-request
+- @types/node
+- @vue/runtime-core、@vue/tsconfig
+- std-env、enquirer、cross-env
+- vite-plugin-restart、vite-plugin-vue-devtools
+- rollup-plugin-visualizer
+- postcss-html、postcss-scss
+
+二、Apache License 2.0
+
+- uni-app / DCloud 相关包：
+  @dcloudio/uni-app、@dcloudio/uni-h5、@dcloudio/uni-components、
+  @dcloudio/uni-app-plus、@dcloudio/uni-app-harmony、
+  @dcloudio/uni-mp-weixin、@dcloudio/uni-mp-alipay、@dcloudio/uni-mp-baidu、
+  @dcloudio/uni-mp-toutiao、@dcloudio/uni-mp-qq、@dcloudio/uni-mp-kuaishou、
+  @dcloudio/uni-mp-lark、@dcloudio/uni-mp-jd、@dcloudio/uni-mp-xhs、
+  @dcloudio/uni-mp-harmony、@dcloudio/uni-quickapp-webview、
+  @dcloudio/uni-cli-shared、@dcloudio/uni-stacktracey、
+  @dcloudio/vite-plugin-uni、@dcloudio/types、@dcloudio/uni-automator
+- TypeScript
+- @iconify-json/carbon、@iconify-json/ri（图标数据）
+
+三、CC-BY-4.0
+
+- caniuse-lite：浏览器兼容性数据，仅构建期使用。
+  使用时须保留其署名。数据来源：Can I Use（https://caniuse.com/）。
+
+四、BSD-3-Clause
+
+- source-map-js：仅构建期使用。
+
+五、ISC License
+
+- picocolors：仅构建期使用。
+
+六、0BSD
+
+- tslib：TypeScript 运行时辅助库。
+
+七、WTFPL 或 MIT
+
+- spark-md5：按 WTFPL 或 MIT 任一许可使用。
+
+说明：
+
+1. 上述标注“仅构建期使用”的依赖不会打入最终运行时代码，但仍作为本项目
+   开发与构建工具链的一部分予以声明。
+2. uni-app 相关包、Wot UI、z-paging 等组件的版权归其各自作者所有。
+3. 本文件仅用于第三方许可证声明，不改变各第三方组件原有许可证。
+4. 如本文件与第三方组件自身 LICENSE 存在不一致，以该组件自身许可证为准。
