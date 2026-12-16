@@ -3,7 +3,7 @@
 
 本项目在开发、构建和运行过程中使用了以下第三方开源软件。各第三方组件
 分别遵循其自身的许可证，具体版本以 package.json 和 pnpm-lock.yaml 为准。
-如需获取完整许可证文本，请查阅对应依赖包内的 LICENSE 文件或官方仓库。
+各第三方许可证的完整原文详见项目根目录的 LIC3RD.txt 文件。
 
 一、MIT License
 
@@ -79,10 +79,43 @@
 
 - spark-md5：按 WTFPL 或 MIT 任一许可使用。
 
+八、BSD-2-Clause
+
+- esutils、default-gateway、entities、terser 等：仅构建期使用。
+
+九、CC0-1.0
+
+- mdn-data、spdx-license-ids、string-hash：仅构建期使用，按公共领域贡献处理。
+
+十、CC-BY-3.0
+
+- spdx-exceptions：仅构建期使用，使用时须保留署名。数据来源：SPDX（https://spdx.org/）。
+
+十一、Unlicense
+
+- tweetnacl、big-integer、stream-buffers：按 Unlicense 声明使用。
+
+十二、BlueOak-1.0.0
+
+- minimatch、jackspeak、package-json-from-dist、path-scurry 等：仅构建期使用。
+
+十三、Python-2.0
+
+- argparse：仅构建期使用，按其 Python-2.0 许可条款使用。
+
+十四、Zlib
+
+- pako@1.0.11：package.json 声明为 MIT AND Zlib。其 zlib 移植部分适用 Zlib 许可，
+  JavaScript 移植及新增内容适用 MIT 许可；两类许可全文分别见 LIC3RD.txt 第 1 节和第 14 节。
+
 说明：
 
 1. 上述标注“仅构建期使用”的依赖不会打入最终运行时代码，但仍作为本项目
    开发与构建工具链的一部分予以声明。
-2. uni-app 相关包、Wot UI、z-paging 等组件的版权归其各自作者所有。
-3. 本文件仅用于第三方许可证声明，不改变各第三方组件原有许可证。
-4. 如本文件与第三方组件自身 LICENSE 存在不一致，以该组件自身许可证为准。
+2. uni-app 相关包、Wot UI、z-paging、pako 等组件的版权归其各自作者所有。
+3. pako 标注为 MIT AND Zlib，两类许可须同时遵守，完整文本分别见
+   LIC3RD.txt 第 1 节和第 14 节。
+4. z-paging 的 package.json 未声明 license 字段，按包内 readme 指向的 MIT
+   许可归类；spawndamnit 标注 SEE LICENSE IN LICENSE，包内 LICENSE 为 MIT 文本。
+5. 本文件仅用于第三方许可证声明，不改变各第三方组件原有许可证。
+6. 如本文件与第三方组件自身 LICENSE 存在不一致，以该组件自身许可证为准。
